@@ -258,8 +258,8 @@ $prefix = $prefix.Replace(
     '-- generated palette wallpaper: night-64',
     '-- moonlit tide: three independent Palette64 animation layers')
 $prefix = $prefix.Replace(
-    '-- picopico: exact palette64  official pico-8: 16-colour fallback',
-    '-- picopico: layered palette64 animation  official pico-8: static fallback')
+    '-- pixeltoy: exact palette64  other PICO-8 environments: 16-colour fallback',
+    '-- pixeltoy: layered palette64 animation  other PICO-8 environments: static fallback')
 $prefix = $prefix.Replace(
     'has_p64=type(p64clear)=="function" and type(p64pal)=="function"',
     'has_p64=type(p64clear)=="function" and type(p64pal)=="function"' +

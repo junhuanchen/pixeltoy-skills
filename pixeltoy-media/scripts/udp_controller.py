@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Control PicoPico and display its broadcast RGB565 video stream."""
+"""Control a PixelToy device and display its broadcast RGB565 video stream."""
 
 import argparse
 import json
@@ -129,7 +129,7 @@ def discover_board(port, video_port, timeout=10.0):
     finally:
         sock.close()
     raise RuntimeError(
-        "PicoPico discovery timed out; use --host with the board IP"
+        "PixelToy discovery timed out; use --host with the board IP"
     )
 
 
@@ -951,7 +951,7 @@ def audio_receiver(port, stop_event):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="PicoPico UDP controller and video viewer")
+    parser = argparse.ArgumentParser(description="PixelToy UDP controller and video viewer")
     parser.add_argument("--host", help="board address; omit for automatic discovery")
     parser.add_argument("--port", type=int, default=32123, help="controller destination port")
     parser.add_argument("--video-port", type=int, default=32124, help="video listening port")
@@ -1057,7 +1057,7 @@ def main():
     except (OSError, RuntimeError) as exc:
         raise SystemExit(f"Controller discovery failed: {exc}") from exc
     if auto_discovery:
-        print(f"Discovered PicoPico at {destination[0]}; controller using unicast")
+        print(f"Discovered PixelToy at {destination[0]}; controller using unicast")
     lock = threading.Lock()
     stop_event = threading.Event()
     pressed = 0
@@ -1169,7 +1169,7 @@ def main():
             )
             receiver.start()
             root = tk.Tk()
-            root.title("PicoPico UDP Video")
+            root.title("PixelToy UDP Video")
             label = tk.Label(root, text=f"Waiting for UDP video on port {args.video_port}...")
             label.pack()
 
@@ -1250,7 +1250,7 @@ def main():
                     destination = (discovered_ip, args.port)
                     next_registration = 0.0
                     registration_logged = False
-                    print(f"Discovered PicoPico at {discovered_ip}; switching to unicast")
+                    print(f"Discovered PixelToy at {discovered_ip}; switching to unicast")
                 send_controller()
                 latest = None
                 try:
@@ -1266,7 +1266,7 @@ def main():
                         image = image.zoom(args.scale, args.scale)
                     label.configure(image=image, text="")
                     label.image = image
-                    root.title(f"PicoPico UDP Video - frame {frame_id}")
+                    root.title(f"PixelToy UDP Video - frame {frame_id}")
                 root.after(10, update_window)
 
             root.protocol("WM_DELETE_WINDOW", close_window)

@@ -76,7 +76,7 @@ function Convert-PngToP8([System.IO.FileInfo]$source, [string]$destination) {
         $lines.Add("version 42")
         $lines.Add("__lua__")
         $lines.Add("-- generated palette wallpaper: $($source.BaseName)")
-        $lines.Add("-- picopico: exact palette64  official pico-8: 16-colour fallback")
+        $lines.Add("-- pixeltoy: exact palette64  other PICO-8 environments: 16-colour fallback")
         $lines.Add("")
         $lines.Add('has_p64=type(p64clear)=="function" and type(p64pal)=="function"')
 

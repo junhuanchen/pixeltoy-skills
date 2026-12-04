@@ -175,7 +175,7 @@ def build_cart(midi_path: Path, output: Path, title: str, cover: Path | None,
                           for track_title, *_ in tracks)
     durations_lua = ",".join(f"{duration:.3f}"
                              for *_, duration in tracks)
-    lua = f'''--[[picopico-midi-v2
+    lua = f'''--[[pixeltoy-midi-v2
 {len(tracks)}
 {index}
 {payload}
@@ -334,7 +334,7 @@ end'''
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Embed MIDI in a compatible PicoPico/PICO-8 cart")
+    parser = argparse.ArgumentParser(description="Embed MIDI in a PixelToy / PICO-8 compatible cart")
     parser.add_argument("midi", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--title", default=None)

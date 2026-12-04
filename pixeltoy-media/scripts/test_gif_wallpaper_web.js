@@ -156,7 +156,7 @@ function main() {
 
   const midiWallpaper = buildWallpaper(frames, 128, 128, {
     name: 'music.gif', fps: 10,
-    backgroundMidiHeader: '--[[picopico-midi-v2\n1\n1 1\n\n]]'
+    backgroundMidiHeader: '--[[pixeltoy-midi-v2\n1\n1 1\n\n]]'
   });
   assert.equal(midiWallpaper.backgroundMidi, true);
   assert.ok(midiWallpaper.text.includes('bgm_enabled=true'));

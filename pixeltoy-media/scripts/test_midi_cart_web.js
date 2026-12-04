@@ -59,13 +59,13 @@ async function main() {
     ], speed: 100, gfxRows: []
   });
   assert.match(result.text, /^pico-8 cartridge/m);
-  assert.match(result.text, /--\[\[picopico-midi-v2\n2\n/);
+  assert.match(result.text, /--\[\[pixeltoy-midi-v2\n2\n/);
   assert.match(result.text, /titles=\{"First MIDI","Second MIDI"\}/);
   assert.match(result.text, /initial_volume=100 autoplay=true album_loop=true/);
   assert.match(result.text, /elseif album_loop then play_song\(1\)/);
   assert.match(result.text, /cart_midi\("play",false,volume\)/);
   const embedded = result.text.match(
-    /--\[\[picopico-midi-v2\n2\n(\d+) (\d+)\n(\d+) (\d+)\n([A-Za-z0-9+/=\n]+)\n\]\]/
+    /--\[\[pixeltoy-midi-v2\n2\n(\d+) (\d+)\n(\d+) (\d+)\n([A-Za-z0-9+/=\n]+)\n\]\]/
   );
   assert.ok(embedded);
   assert.equal(Number(embedded[1]), midi.length);
