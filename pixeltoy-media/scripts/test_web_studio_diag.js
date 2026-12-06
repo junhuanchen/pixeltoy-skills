@@ -20,10 +20,12 @@ const html = fs.readFileSync(
   const firstUsePosition = html.indexOf('id="home-setup"');
   const pico8GuidePosition = html.indexOf('id="home-guide"');
   const faqPosition = html.indexOf('id="home-faq"');
-  assert.ok(firstUsePosition < pico8GuidePosition && pico8GuidePosition < faqPosition,
-    'PICO-8 guide must sit between first-use instructions and the FAQ');
-  assert.match(html, /<details id="home-faq" class="home-section home-guide">[\s\S]*?<h3 data-i18n="hardwareControlsHeading"><\/h3>/,
-    'the FAQ must contain the physical button interaction guide');
+  assert.ok(firstUsePosition >= 0 && firstUsePosition < pico8GuidePosition,
+    'PICO-8 guide must sit after first-use instructions');
+  assert.equal(faqPosition, -1,
+    'the FAQ section moved to manual.html and must not return here');
+  assert.match(html, /manual-link/,
+    'the guide must link to the product manual that carries the FAQ');
   const toolMenu = html.match(/<div id="tool-menu" class="tool-menu">([\s\S]*?)<\/div>/);
   assert.ok(toolMenu, 'device content must expose a category menu');
   assert.equal([...toolMenu[1].matchAll(/data-board=/g)].length, 2,
@@ -54,6 +56,16 @@ const html = fs.readFileSync(
     'the preloaded Cart library should invite submissions');
   assert.match(html, /<section id="storage-tool" class="tool-section" data-category="manage" hidden>/,
     'the Cart library and device storage must be directly visible under Manage Carts');
+  assert.match(html, /<section id="ota-tool" class="tool-section" data-category="manage" hidden>/,
+    'firmware OTA must be directly visible under Manage Carts');
+  assert.match(html, /id="ota-url"[\s\S]*?id="ota-start"/,
+    'the OTA tool must expose a firmware URL field and an update action');
+  assert.match(html, /otaHeading: '固件升级（OTA）'/,
+    'the OTA tool must have a Chinese heading');
+  assert.match(html, /searchParams\.get\('ota'\)/,
+    'the studio must accept an OTA firmware URL from the page query string');
+  assert.match(html, /currentBaseUrl\}\/api\/ota/,
+    'the studio must submit firmware URLs to the device OTA endpoint');
   assert.ok(!html.includes('class="tool-board"') && !html.includes('data-tool='),
     'category selection must not lead to an extra tool-selection level');
   assert.ok(!html.includes('.sf2'),
@@ -78,8 +90,10 @@ const html = fs.readFileSync(
     'audio provisioning credentials must persist across page refreshes');
   assert.match(html, /const played = await playProvision\(packet\);[\s\S]*?sendButton\.disabled = false;[\s\S]*?await waitForDevice\(20\)/,
     'the replay button must be restored before device discovery finishes');
-  assert.match(html, /async function scanSubnetDevices[\s\S]*?maxDevices = 4/,
-    'additional-device discovery must collect up to four devices');
+  assert.match(html, /const MAX_KNOWN_DEVICES = 2/,
+    'the known-device cap is two');
+  assert.match(html, /async function scanSubnetDevices[\s\S]*?maxDevices = MAX_KNOWN_DEVICES/,
+    'additional-device discovery must collect up to the known-device cap');
   assert.match(html, /item\.id === 'reversi'[\s\S]*?textarea\.value = source/,
     'the Reversi button must load the full source into the editor');
   for (const [name, sourcePath] of [
@@ -143,9 +157,11 @@ const html = fs.readFileSync(
   assert.ok(ssidInHome, 'Wi‑Fi setup inputs must be inside the home view');
   assert.ok(html.includes('lexaloffle.com') && html.includes('pico-8_manual.html'),
     'home guide must link to official PICO‑8 resources');
-  assert.ok(html.includes('P2 CLIENT / CONNECTING') && html.includes('WAIT P1') &&
-      html.includes('WIFI / CONNECTED'),
-    'the physical button guide must explain provisioning and local-link screen states');
+  const manualHtml = fs.readFileSync(
+    path.join(__dirname, '../web-studio/f/manual.html'), 'utf8');
+  assert.ok(manualHtml.includes('P2 CLIENT / CONNECTING') &&
+      manualHtml.includes('WAIT P1') && manualHtml.includes('WIFI / CONNECTED'),
+    'the manual must explain provisioning and local-link screen states');
 
 // The last block contains all page logic (discovery, scan, cart paste,
 // controllers). Stub the DOM elements it touches at load time.
@@ -221,7 +237,8 @@ const ids = [
   'download-midi-cart', 'push-midi-cart', 'load-builtin-midi',
   'preview-builtin-wallpaper', 'start-view', 'setup-view',
   'device-view', 'tool-menu',
-  'midi-tool', 'cart-tool', 'library-tool', 'storage-tool',
+  'midi-tool', 'cart-tool', 'library-tool', 'storage-tool', 'ota-tool',
+  'ota-url', 'ota-start',
   'provision-result', 'provision-result-text', 'go-to-device',
   'retry-setup', 'setup-fallback', 'home-found-device', 'home-found-detail',
   'home-found-manage-hint',
@@ -243,7 +260,7 @@ const categoryButtons = ['create', 'manage'].map(category => {
 });
 const toolSections = [
   ['cart-tool', 'create'], ['midi-tool', 'create'], ['wallpaper-tool', 'create'],
-  ['library-tool', 'manage'], ['storage-tool', 'manage']
+  ['library-tool', 'manage'], ['storage-tool', 'manage'], ['ota-tool', 'manage']
 ].map(([id, category]) => {
   const section = makeElement(id);
   section.dataset.category = category;
@@ -448,11 +465,15 @@ async function main() {
     'Create Carts must show wallpaper creation directly');
   assert.equal(vm.runInContext("document.getElementById('library-tool').hidden", context), true,
     'Create Carts must filter out management content');
+  assert.equal(vm.runInContext("document.getElementById('ota-tool').hidden", context), true,
+    'Create Carts must filter out firmware updates');
   categoryButtons[1].onclick();
   assert.equal(vm.runInContext("document.getElementById('library-tool').hidden", context), false,
     'Manage Carts must show the Cart library directly');
   assert.equal(vm.runInContext("document.getElementById('storage-tool').hidden", context), false,
     'Manage Carts must show device storage directly');
+  assert.equal(vm.runInContext("document.getElementById('ota-tool').hidden", context), false,
+    'Manage Carts must show firmware updates directly');
   assert.ok(!/<details id="(?:library-tool|storage-tool)"/.test(html),
     'Cart library and device storage must not require a disclosure/expand action');
   assert.equal(categoryButtons[1].getAttribute('aria-pressed'), 'true',
@@ -466,7 +487,7 @@ async function main() {
     'opening Device & content must show game creation without an extra category click');
 
   const p1Info = {
-    vendor: 'vansynx', type: 'pixeltoy', id: 'DEVICE-P1-A1B2', name: 'PixelToy',
+    type: 'pixeltoy', id: 'DEVICE-P1-A1B2', name: 'PixelToy',
     model: 'PX01', version: '1', ip: '192.168.1.37', hostname: 'pixeltoy.local', deviceMode: 0
   };
   const p2Info = { ...p1Info, id: 'DEVICE-P2-C3D4', ip: '192.168.1.38' };
@@ -657,7 +678,7 @@ async function main() {
       return {
         ok: true,
         json: async () => ({
-          vendor: 'vansynx', type: 'pixeltoy', id: 'A1B2',
+          type: 'pixeltoy', id: 'A1B2',
           name: 'PixelToy-A1B2', ip: '192.168.1.37',
           hostname: 'pixeltoy.local', model: 'PX01', version: 'test'
         })
